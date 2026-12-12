@@ -6,3 +6,4 @@ build
 .cache
 .clangd
 *.backup
+*.html

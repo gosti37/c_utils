@@ -149,7 +149,7 @@ int str_pop_front(string *str);
 
 /*Returns the C-style string version of entered string.*/
 
-char *str_to_c(const string *str);
+const char *str_to_c(const string *str);
 
 /*Searches the second string in the first one starting from position pos. len means
  * the amount of chars that should match. Returns the index where the first
@@ -206,7 +206,7 @@ string str_new(const char *str) {
   s.cap = 0;
   if (str != NULL) {
     size_t n = strlen(str);
-    s.data = malloc(n + 1);
+    s.data = (char*)malloc(n + 1);
     if (s.data == NULL)
       return s;
     memcpy(s.data, str, n + 1);
@@ -238,8 +238,18 @@ void str_delete(string *str) {
   str->cap = 0;
 }
 
-char str_front(const string *str) { return str->data[0]; }
-char str_back(const string *str) { return str->data[str->len - 1]; }
+char str_front(const string *str) {
+  if (!str->data)
+    return '\0';
+  
+  return str->data[0];
+}
+char str_back(const string *str) {
+  if (!str->data)
+    return '\0';
+  
+  return str->data[str->len - 1];
+}
 
 size_t str_len(const string *str) { return str->len; }
 size_t str_cap(const string *str) { return str->cap; }
@@ -248,10 +258,12 @@ int str_resize(string *str, size_t size) {
   if (size == str->cap)
     return 0;
 
-  if (size == 0)
+  if (size == 0) {
     str_delete(str);
+    return 0;
+  }
 
-  char *tmp = realloc(str->data, size);
+  char *tmp = (char*)realloc(str->data, size + 1);
   if (!tmp)
     return -1;
 
@@ -270,7 +282,7 @@ int str_reserve(string *str, size_t size) {
   if (size < str->cap || size == str->cap)
     return 0;
 
-  char *tmp = realloc(str->data, size);
+  char *tmp = (char*)realloc(str->data, size);
   if (!tmp)
     return -1;
 
@@ -281,7 +293,7 @@ int str_reserve(string *str, size_t size) {
 }
 
 void str_clear(string *str) {
-  memset(str->data, '\0', str->len);
+  str->data[0] = '\0';
   str->len = 0;
 }
 
@@ -291,13 +303,16 @@ int str_shrink_to_fit(string *str) {
   if (str->len == 0)
     return 0;
 
+  if (str_resize(str, str->len) < 0)
+    return -1;
+
   str->cap = str->len + 1;
 
   return 0;
 }
 
 char str_at(const string *str, size_t idx) {
-  if (idx > str->len - 1)
+  if (idx > str->len - 1 || !str->data)
     return '\0';
   
   return str->data[idx];
@@ -307,31 +322,35 @@ int str_append(string *str1, const string *str2) {
   if (str_empty(str2))
     return 0;
 
-  int stat = 0;
-
-  if (str1->cap < str1->len + str2->len)
-    if (str_reserve(str1, str1->len + str2->len) < 0)
+  if (str1->cap < str1->len + str2->len + 1)
+    if (str_reserve(str1, str1->len + str2->len + 1) < 0)
       return -1;
 
   memmove(str1->data + str1->len, str2->data, str2->len);
   str1->len += str2->len;
 
+  str1->data[str1->len] = '\0';
+
   return 0;
 }
 
 int str_push_back(string *str, const char ch) {
-  if (str->cap < str->len + 1)
-    if (str_reserve(str, str->len + 1) < 0)
+  if (str->cap < str->len + 2)
+    if (str_reserve(str, str->len + 2) < 0)
       return -1;
 
   memmove(str->data + str->len, &ch, 1);
   str->len++;
+  str->data[str->len] = '\0';
 
   return 0;
 }
 
 int str_assign(string *str1, const string *str2) {
-  if (str1->cap < str2->len)
+  if (!str1->data || !str2->data)
+    return -1;
+  
+  if (str1->cap < str2->len + 1)
     if (str_reserve(str1, str2->len + 1) < 0)
       return -1;
 
@@ -340,6 +359,7 @@ int str_assign(string *str1, const string *str2) {
   memmove(str1->data, str2->data, str2->len);
 
   str1->len = str2->len;
+  str1->data[str1->len] = '\0';
 
   return 0;
 }
@@ -348,7 +368,7 @@ int str_insert(string *str1, const string *str2, size_t idx) {
   if (idx > str1->len)
     return -1;
 
-  if (str1->cap < str1->len + str2->len)
+  if (str1->cap < str1->len + str2->len + 1)
     if (str_reserve(str1, str1->len + str2->len + 1) < 0)
       return -1;
 
@@ -362,6 +382,8 @@ int str_insert(string *str1, const string *str2, size_t idx) {
 }
 
 int str_erase(string *str, size_t pos, size_t len) {
+  if (!str->data)
+    return -1;
   if (pos > str->len)
     return -1;
 
@@ -395,6 +417,8 @@ int str_swap(string *str1, string *str2) {
 
   str_delete(&tmp1);
   str_delete(&tmp2);
+
+  return 0;
 }
 
 int str_pop_back(string *str) {
@@ -420,7 +444,12 @@ int str_pop_front(string *str) {
   return 0;
 }
 
-char *str_to_c(const string *str) { return str->data; }
+const char *str_to_c(const string *str) {
+  if (!str->data)
+    return "(null)";
+  
+  return str->data;
+}
 
 size_t str_find(const string *haystack, const string *needle, size_t pos, size_t len) {
   if (needle->len > haystack->len)
@@ -471,6 +500,8 @@ int str_copy(const string *str, char *c_str, size_t pos, size_t len) {
     c_str[l_a] = str->data[i];
     l_a++;
   }
+
+  return 0;
 }
 
 size_t str_rfind(const string *haystack, const string *needle, size_t pos, size_t len) {
@@ -484,7 +515,7 @@ size_t str_rfind(const string *haystack, const string *needle, size_t pos, size_
   size_t f = 0;
   size_t idx = -1;
 
-  for (size_t i = pos; i >= 0 && i < SIZE_MAX - 1; i--) {
+  for (size_t i = pos; i < SIZE_MAX - 1; i--) {
     if (f == len)
       return idx;
 
