@@ -8,12 +8,13 @@
     }                                                                   \
   } while (0)
 
-struct vec2 {
+typedef struct{
   float x, y;
-};
+} vec2;
 
 int main(void) {
   typedef darr(int) int_arr;
+  typedef darr(vec2) vec2_arr;
 
   int_arr a = {0};
 
@@ -125,4 +126,20 @@ int main(void) {
 
   darr_delete(arr1);
   darr_delete(arr2);
+
+  vec2_arr vecs = {0};
+
+  darr_new(vecs, 5);
+
+  darr_emplace(vecs, 0, 10.89, 2.23);
+  darr_emplace(vecs, 1, 5.53, 2.5);
+  darr_emplace(vecs, 2, -6, 3.14144124123);
+
+  printf("Printing the 2D points that are emplaced:\n");
+
+  for (size_t i = 0; i < darr_size(vecs); i++) {
+    printf("Point %d : (%f, %f)\n", (int)(i + 1), darr_at(vecs, i).x, darr_at(vecs, i).y);
+  }
+
+  darr_delete(vecs);
 }
