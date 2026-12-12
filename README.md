@@ -16,3 +16,5 @@ bash run_test.sh <TEST_NAME>
 ```
 
 You can write "?" to <TEST_NAME> to see current test files and write one of their names without the .c suffix to test a library.
+
+You can read the comments above definitions inside header files to see what are they and look inside tests/ to see how they can be used.
