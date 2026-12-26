@@ -6,6 +6,13 @@
 #include <string.h>
 #include <sys/types.h>
 
+/*A struct type that holds the properties of a getline_t that is used to get
+ *input. The input can be directly reached as the example below:
+
+ * getline_t *g = getline_new();
+ * printf("%s\n", g->data);
+*/
+
 typedef struct {
     char *data;
     size_t len;
