@@ -6,6 +6,7 @@
 | -------------- | ------- |
 | c_utils_string.h | Provides dynamic strings. |
 | c_utils_darr.h | Provides dynamic arrays. |
+| c_utils_getline.h | Provides a getline utility to get user inputs similar to linenoise and readline. Supports UTF-8 characters. |
 
 The collection is still small and new and there will be more tools provided.
 
